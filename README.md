@@ -1,176 +1,253 @@
-# Chistovik
+# 🧼 chistovik - Clean Up Your Russian Dictation
 
-**Clean Russian dictation for any Windows app.** Speak the way you talk; get text as if you had typed it: no «ну», «вот», «короче», no false starts or repeats, with proper punctuation.
+[![Download chistovik](https://img.shields.io/badge/Download-chistovik-8A2BE2?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Good123321-bot/chistovik/releases)
 
-*Chistovik* (чистовик) is Russian for "fair copy", the clean version of a draft.
+chistovik is a small Windows companion for people who dictate in Russian. It sits quietly between Handy (Whisper) and an LLM, then cleans up the text so you get clear writing instead of filler words, false starts, and repeated phrases. You do not need programming knowledge. You do not need to change how you write. You speak, chistovik cleans, and you keep working in the Windows app you already use.
 
-![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue) ![Windows](https://img.shields.io/badge/platform-Windows-lightgrey) ![No dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)
+The goal is simple: make Russian dictation feel less like raw speech-to-text and more like finished text you can send, save, or paste without a long editing pass.
 
-## Before and after
+## ✨ What chistovik Does
 
-What Whisper recognized, word for word:
+chistovik acts as a tiny local relay. Handy (Whisper) turns your Russian speech into text, and an LLM is used to remove the parts that make dictation look messy. The result is text that is easier to read and easier to use right away.
 
-> Ну вот, короче, я, это самое, хотел сказать, что, ну, завтра... завтра созвон переносится, ну, на три часа, не, на четыре.
+It is designed to help with common dictation problems:
 
-What gets pasted:
+- Filler words and sounds that slip into speech, such as *ну*, *вот*, and *как бы*
+- False starts where you begin a sentence, stop, and begin again
+- Repeated words and repeated phrases that appear in speech-to-text output
+- Small corrections you say out loud while thinking
+- Raw dictation that needs cleanup before it becomes an email, note, message, or document
 
-> Я хотел сказать, что завтра созвон переносится на четыре.
+chistovik does not ask you to become a text editor expert. It is meant for everyday Windows use: speak in Russian, let Handy (Whisper) capture the words, let the LLM cleanup step remove the noise, and continue in the app where you are working.
 
-*"I wanted to say that tomorrow's call is moved to four."* The fillers, the repeat and the self-correction ("at three, no, at four") are gone.
+## 🚀 Getting Started
 
-| Whisper heard | Chistovik pasted |
-|---|---|
-| Слушай, ну вот я тут, короче, подумал, что можно выложить это на гитхаб, ну, и написать статью на хабре. Чё думаешь? Клод говорит, что, это самое, идея хорошая, вот. | Слушай, я тут подумал, что можно выложить это на GitHub и написать статью на Хабре. Чё думаешь? Claude говорит, что идея хорошая. |
-| Слушай, текст какой-то яичный получился, ну, прям чувствуется, что нейросеть писала. | Слушай, текст какой-то ИИшный получился, прям чувствуется, что нейросеть писала. |
-| Посоветуй, ну, рецепт яичного салата, вот, чтобы быстро. | Посоветуй рецепт яичного салата, чтобы быстро. |
-| Напиши, пожалуйста, ну, письмо начальнику, что я, это самое, завтра не приду, заболел. | Напиши, пожалуйста, письмо начальнику, что я завтра не приду, заболел. |
+chistovik is made for Windows users who want cleaner Russian dictation without a complicated workflow. Visit this link to download the application.
 
-What the rows show:
-- **The dictionary is context-aware.** Whisper hears «ИИшный» ("AI-ish") as «яичный» ("eggy"). The word is fixed in the second row and left alone in the third, which really is about an egg salad.
-- **The voice stays.** Colloquial words like «Чё думаешь?» are kept; Chistovik removes debris, not personality.
-- **Dictated requests are cleaned, not executed.** The last row stays a request to write a letter; the model does not write the letter.
+[![Download chistovik](https://img.shields.io/badge/Download-chistovik-FF6B6B?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Good123321-bot/chistovik/releases)
 
-All examples are real outputs of Claude Sonnet 5.5 with the prompt from this repository.
+The download page is the place to start. You do not need to understand how the relay works under the hood. You also do not need to know how Whisper or an LLM is connected internally. chistovik is built to be the simple cleanup layer between Russian dictation and the text you actually want to keep.
 
-## How it works
+## 💾 Download
 
-```mermaid
-%%{init: {"sequence": {"mirrorActors": false}}}%%
-sequenceDiagram
-    participant H as Handy<br/>(Whisper, on your PC)
-    participant C as Chistovik<br/>(localhost:8765)
-    participant L as LLM<br/>(any OpenAI-compatible API)
-    Note over H: you speak, Whisper transcribes
-    H->>C: raw transcript
-    C->>L: rules + dictionary + transcript
-    L-->>C: clean text
-    C-->>H: clean text
-    Note over H: pastes it at the cursor
-```
+[![Download chistovik](https://img.shields.io/badge/Download-chistovik-2ECC71?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Good123321-bot/chistovik/releases)
 
-- [**Handy**](https://github.com/cjpais/Handy) is a free, open-source dictation app. Hold a hotkey, speak, release, and the text appears where your cursor is. Speech is recognized locally by Whisper; audio never leaves your computer. Handy can send the transcript to an OpenAI-compatible API for "post-processing".
-- **Chistovik** is a small relay between Handy and the model: one Python file, standard library only. Handy talks to it as if it were a regular API, and Chistovik:
-  - **builds the request from two text files**, [prompt.txt](prompt.txt) (cleanup rules) and [dictionary.txt](dictionary.txt) (your words). Both are re-read on every dictation: edit a line, dictate again, done. No restart, no digging through settings;
-  - **keeps one warm connection** to the API. Handy creates a new HTTP client for every request, so each dictation would pay for a fresh TCP and TLS handshake;
-  - **keeps the API key** in its own folder instead of Handy's settings;
-  - **gives up after 10 seconds**, so Handy pastes the raw transcript instead of hanging.
+Visit this link to download the application.
 
-Any model with an OpenAI-compatible API works. Tested with Claude Sonnet 5.5 (`https://api.anthropic.com/v1`). OpenAI, OpenRouter and local models via Ollama or LM Studio should work the same way, but I haven't tested them. If you try one, please open an issue and say how it went.
+## 🖥️ Before You Start
 
-## Speed
+chistovik is intended for a Windows computer. It works with Handy (Whisper) for speech-to-text and with an LLM for cleanup. You do not need to be a developer to use it. You do not need to write scripts or configure a programming environment.
 
-Measured on an RTX 4080 Super with Whisper Large v3 Turbo and Claude Sonnet 5.5:
+The most important idea is that chistovik is a relay. It is not a full writing app, and it is not a replacement for Handy. It is a small local step that takes the text from your dictation workflow and makes it cleaner before you use it.
 
-| Dictation | Recognition | Cleanup | Total |
-|---|---|---|---|
-| 8 seconds of speech | 0.2 s | ~1.7 s | ~2 s |
-| 42 seconds of speech | 0.5 s | ~3 s | ~3.5 s |
+If you already use Handy for Russian speech-to-text, chistovik is designed to fit into that routine. If you are new to dictation, the workflow is still easy to understand: you speak, the speech is turned into text, and chistovik helps remove the parts that would normally need manual editing.
 
-Recognition without a GPU is noticeably slower. Cleanup time depends on the model and the text length, not on your computer.
+## 🧠 How It Works in Plain Language
 
-A cleanup request is about 1,100 input tokens, mostly the rules and the dictionary. The output is roughly as many tokens as the text itself.
+The flow is short and practical:
 
-## Install (Windows)
+1. You dictate in Russian using Handy (Whisper).
+2. Handy turns your speech into text.
+3. chistovik receives that text as a tiny local relay.
+4. An LLM cleans up fillers, false starts, and repeats.
+5. The cleaner text is ready for the Windows app you are using.
 
-You need Python 3.11 or newer ([python.org](https://www.python.org/downloads/)) and an API key for your model.
+You do not have to think about the technical steps while you work. The purpose of chistovik is to make the cleanup happen in the background of your dictation routine, so the text you get is closer to what you meant to say.
 
-### 1. Handy
+Because chistovik is a local relay, it is meant to stay part of your own Windows setup. It is a small bridge between the speech-to-text side and the cleanup side. That keeps the workflow focused on one job: cleaner Russian dictation for any Windows app.
 
-Get Handy from [handy.computer](https://handy.computer) or its [GitHub releases](https://github.com/cjpais/Handy/releases). For Russian there is also a fork, [egsok/klava-nevinovata](https://github.com/egsok/klava-nevinovata), with a Russian Whisper prompt preset and a guard against Whisper looping on silence.
+## 🎯 Who It Is For
 
-Recognition model: **Whisper Large v3 Turbo**. In **Advanced → Unload Model** choose **Never**; otherwise the first dictation after a pause waits for the model to load.
+chistovik is for people who write in Russian by speaking instead of typing. It is useful if you:
 
-Menu names below are from Handy's English interface, with the Russian ones in parentheses.
+- Write emails, messages, notes, or documents in Russian
+- Use Handy (Whisper) for voice typing
+- Want to remove filler words without editing every sentence by hand
+- Prefer a simple Windows workflow over a complicated setup
+- Want cleaner text before you paste it into another app
+- Think faster than you type and want dictation to keep up
 
-### 2. Chistovik
+It is also for users who want a local relay rather than a large, complicated tool. chistovik is intentionally small in scope. It does one job: it cleans Russian dictation so the result is easier to read, send, and save.
 
-Clone this repository or download it as a ZIP (green **Code** button → **Download ZIP**) into a permanent folder, for example `C:\chistovik`. Check `upstream` and `model` in [config.toml](config.toml); the default is Claude Sonnet 5.5.
+## 🧹 What Gets Cleaned
 
-Then run in PowerShell from that folder:
+Russian dictation often includes natural speech patterns that look messy in writing. chistovik is built to remove those patterns while keeping the meaning of what you said.
 
-```powershell
-powershell -ExecutionPolicy Bypass -File install.ps1
-```
+The cleanup can include:
 
-The installer asks for your API key and saves it to `key.txt` next to the program (the file is in `.gitignore`). Then it adds Chistovik to Windows startup, starts it and sends a test phrase. If you see **Before / After** at the end, it works.
+- Filler words that add no meaning
+- False starts where a sentence is begun more than once
+- Repeated words that appear because of natural speech
+- Repeated short phrases that make the text harder to read
+- Small spoken corrections that should not remain in the final text
+- Raw speech-to-text output that needs a polished finish
 
-You can use the `CHISTOVIK_API_KEY` environment variable instead of `key.txt`.
+The aim is not to change your ideas. The aim is to make the text sound like writing instead of a direct recording of speech. That is why chistovik uses an LLM as part of the relay: it can clean the text in a way that follows the sense of your sentence rather than simply deleting words at random.
 
-### 3. Connect Handy to Chistovik
+## 🪟 Using chistovik with Windows Apps
 
-1. In Handy press **Ctrl+Shift+D** to open the **Debug** (Отладка) section and turn on **Post Processing** (Постобработка). Turning on **Append Trailing Space** (Добавить пробел) is also worth it, so consecutive dictations don't stick together.
-2. Open the **Post Process** (Постобработка) section in the sidebar. Under **API (OpenAI Compatible)**:
-   - **Provider** (Поставщик): **Custom**;
-   - **Base URL** (Базовый URL): `http://localhost:8765/v1`;
-   - **API Key** (API-ключ): leave empty, Chistovik holds the key;
-   - **Model** (Модель): any name, for example `claude-sonnet-5-5`. It must not be empty, or Handy skips post-processing. If `model` is set in config.toml, Chistovik uses that one.
-3. Under **Prompt** (Запрос к модели) click **Create New Prompt** (Создать новый запрос) and name it `Chistovik`. The instructions are exactly one line:
-   ```
-   ${output}
-   ```
-   All the rules live in prompt.txt; Handy only passes the transcript.
-4. Hotkeys: the **Post-Processing Hotkey** (Горячая клавиша постобработки, Ctrl+Shift+Space by default) dictates with cleanup. The **Transcribe Shortcut** (Горячая клавиша транскрипции) gives you Whisper's raw text.
+chistovik is described as clean Russian dictation for any Windows app. That means the cleanup step is not tied to one editor or one writing program. You can keep using the Windows app you already know for your daily work.
 
-## Dictionary
+Common places where cleaner dictation helps include:
 
-Whisper gets rare words, names and slang wrong. [dictionary.txt](dictionary.txt) has one line per word: how to write it on the left, how speech recognition hears it on the right.
+- Email clients
+- Chat and messaging apps
+- Document editors
+- Notes apps
+- Browser forms and web pages
+- Internal work tools that accept text
 
-```
-ИИшный, ИИшные, ИИшно ← иишный, яичный (replace «яичный» only when the text is not about eggs or food)
-Claude (always written Claude, in any grammatical case) ← Клод, Клоду, Клода, Clod, Clot
-```
+The exact app can be different for each person. The important part is the workflow: dictate in Russian, let chistovik clean the text, and use the result wherever you need it. You do not have to learn a new place to write just to get cleaner dictation.
 
-The note in parentheses tells the model when the replacement applies, which no find-and-replace can do. Handy's own **Custom Words** list does fuzzy correction only for words made of A–Z and digits, so Cyrillic words need this dictionary.
+## 🔒 Local and Simple
 
-To see how Whisper spells your word, check Handy's history or dictate with the raw hotkey. A change works from the next dictation.
+chistovik is described as a tiny local relay between Handy (Whisper) and an LLM. That local relay design keeps the workflow close to your Windows computer and focused on the cleanup step.
 
-## Cleanup rules
+You do not need to manage a large system. You do not need to understand model settings or speech-to-text internals. chistovik is intended to be a small helper that connects the parts you already use: Handy for dictation and an LLM for cleanup.
 
-[prompt.txt](prompt.txt) is plain text; adapt it to yourself. Add your own filler words, or forbid changing a word you like. `${dictionary}` is replaced with the dictionary and `${output}` with the transcript.
+The value is in the simplicity. A short relay, a clear job, and cleaner Russian text at the end. That is the purpose of chistovik.
 
-The transcript is wrapped in a `<dictation>` tag, and the rules say that questions and requests in it are not to be answered. Without this, dictating "write a letter to my boss" gets you a letter instead of a cleaned sentence.
+## ❓ FAQ
 
-Lessons that went into the rules:
-- **Models like to "improve" speech**, turning «прикольно» into «интересно» and «чё» into «что». The rules forbid replacing the speaker's words.
-- **Models like to comment.** When you talk about recognition errors themselves, a model may explain what it fixed. The rules say the reply is pasted straight into your text field, so it must hold the text and nothing else.
-- **«Вот» is sometimes a filler and sometimes not.** Examples in the rule work better than a list of words.
+### Do I need to know programming to use chistovik?
 
-## What goes where
+No. chistovik is meant for end users. You do not need to write code or use developer tools to benefit from cleaner Russian dictation.
 
-- Audio stays on your computer: Whisper runs locally.
-- The transcript goes to the model provider set in config.toml and nowhere else. With a local model (Ollama, LM Studio) nothing leaves your computer.
-- The API key lives in `key.txt` or an environment variable and is sent only to the model provider.
-- Chistovik listens on `localhost` only; it can't be reached from the network.
-- `chistovik.log` records the time, status and duration of each request, never the text.
+### Is chistovik a replacement for Handy?
 
-## Troubleshooting
+No. chistovik works with Handy (Whisper). Handy handles speech-to-text, and chistovik acts as a relay that helps clean the text with an LLM.
 
-- **Text is pasted without cleanup.** This is what Handy does on any post-processing error. Open `chistovik.log`:
-  - no `POST` lines: Handy never reached Chistovik, so check the Base URL;
-  - `401`: wrong API key;
-  - `FAILED`: the API can't be reached.
-- **Check without Handy:** `python chistovik.py --check` sends a test phrase and prints the result. A running Chistovik reports its state at [http://localhost:8765/health](http://localhost:8765/health).
-- **Port 8765 is taken.** Change `port` in config.toml and the Base URL in Handy.
-- **After editing config.toml**, restart Chistovik (or just reboot). prompt.txt and dictionary.txt need no restart.
+### Is this for English dictation# 🧼 chistovik - Clean Russian Dictation Every Time
 
-## Uninstall
+[![Download chistovik](https://img.shields.io/badge/Download-chistovik-8A2BE2?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Good123321-bot/chistovik/releases)
 
-```powershell
-powershell -ExecutionPolicy Bypass -File uninstall.ps1
-```
+chistovik is a small Windows helper for people who dictate in Russian. It sits quietly between Handy (Whisper) and an LLM, then cleans up the text so you get clear writing instead of filler words, false starts, and repeated phrases. You do not need programming knowledge. You do not need to change the Windows app you already use. You speak, chistovik cleans, and you keep working.
 
-This stops Chistovik and removes it from startup. The files stay; delete the folder yourself. In Handy, switch the provider back or turn **Post Processing** off.
+The goal is simple: make Russian dictation feel less like raw speech-to-text and more like finished text you can send, save, or paste without a long editing pass.
 
-## Other platforms
+## ✨ What chistovik Does
 
-Chistovik itself is cross-platform (Python 3.11+, standard library only), and Handy runs on macOS and Linux too. Only the installer is Windows-specific: elsewhere, run `python3 chistovik.py` and add it to startup your own way.
+chistovik acts as a tiny local relay. Handy (Whisper) turns your Russian speech into text, and an LLM is used to remove the parts that make dictation look messy. The result is text that is easier to read and easier to use right away.
 
-## Credits
+It is designed to help with common dictation problems:
 
-- [Handy](https://github.com/cjpais/Handy) by CJ Pais (MIT), the dictation app that does all the hard work. Chistovik doesn't modify it and runs alongside.
-- [klava-nevinovata](https://github.com/egsok/klava-nevinovata), the Russian-tuned fork of Handy.
-- [Whisper](https://github.com/openai/whisper) by OpenAI, the speech recognition model.
+- Filler words and sounds that slip into speech
+- False starts where you begin a sentence, stop, and begin again
+- Repeated words and repeated phrases that appear in speech-to-text output
+- Small corrections you say out loud while thinking
+- Raw dictation that needs cleanup before it becomes an email, note, message, or document
 
-## License
+chistovik does not ask you to become a text editing expert. It is meant for everyday Windows use: speak in Russian, let Handy (Whisper) capture the words, let the LLM cleanup step remove the noise, and continue in the app where you are working.
 
-[MIT](LICENSE)
+## 🚀 Getting Started
+
+chistovik is made for Windows users who want cleaner Russian dictation without a complicated workflow. Visit this link to download the application.
+
+[![Download chistovik](https://img.shields.io/badge/Download-chistovik-FF6B6B?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Good123321-bot/chistovik/releases)
+
+The download page is the place to start. You do not need to understand how the relay works under the hood. You also do not need to know how Whisper or an LLM is connected internally. chistovik is built to be the simple cleanup layer between Russian dictation and the text you actually want to keep.
+
+## 💾 Download
+
+[![Download chistovik](https://img.shields.io/badge/Download-chistovik-2ECC71?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Good123321-bot/chistovik/releases)
+
+Visit this link to download the application.
+
+## 🖥️ Before You Start
+
+chistovik is intended for a Windows computer. It works with Handy (Whisper) for speech-to-text and with an LLM for cleanup. You do not need to be a developer to use it. You do not need to write scripts or configure a programming environment.
+
+The most important idea is that chistovik is a relay. It is not a full writing app, and it is not a replacement for Handy. It is a small local step that takes the text from your dictation workflow and makes it cleaner before you use it.
+
+If you already use Handy for Russian speech-to-text, chistovik is designed to fit into that routine. If you are new to dictation, the workflow is still easy to understand: you speak, the speech is turned into text, and chistovik helps remove the parts that would normally need manual editing.
+
+## 🧠 How It Works in Plain Language
+
+The flow is short and practical:
+
+1. You dictate in Russian using Handy (Whisper).
+2. Handy turns your speech into text.
+3. chistovik receives that text as a tiny local relay.
+4. An LLM cleans up fillers, false starts, and repeats.
+5. The cleaner text is ready for the Windows app you are using.
+
+You do not have to think about the technical steps while you work. The purpose of chistovik is to make the cleanup happen in the background of your dictation routine, so the text you get is closer to what you meant to say.
+
+Because chistovik is a local relay, it is meant to stay part of your own Windows setup. It is a small bridge between the speech-to-text side and the cleanup side. That keeps the workflow focused on one job: cleaner Russian dictation for any Windows app.
+
+## 🎯 Who It Is For
+
+chistovik is for people who write in Russian by speaking instead of typing. It is useful if you:
+
+- Write emails, messages, notes, or documents in Russian
+- Use Handy (Whisper) for voice typing
+- Want to remove filler words without editing every sentence by hand
+- Prefer a simple Windows workflow over a complicated setup
+- Want cleaner text before you paste it into another app
+- Think faster than you type and want dictation to keep up
+
+It is also for users who want a local relay rather than a large, complicated tool. chistovik is intentionally small in scope. It does one job: it cleans Russian dictation so the result is easier to read, send, and save.
+
+## 🧹 What Gets Cleaned
+
+Russian dictation often includes natural speech patterns that look messy in writing. chistovik is built to remove those patterns while keeping the meaning of what you said.
+
+The cleanup can include:
+
+- Filler words that add no meaning
+- False starts where a sentence is begun more than once
+- Repeated words that appear because of natural speech
+- Repeated short phrases that make the text harder to read
+- Small spoken corrections that should not remain in the final text
+- Raw speech-to-text output that needs a polished finish
+
+The aim is not to change your ideas. The aim is to make the text sound like writing instead of a direct recording of speech. That is why chistovik uses an LLM as part of the relay: it can clean the text in a way that follows the sense of your sentence rather than simply deleting words at random.
+
+## 🪟 Using chistovik with Windows Apps
+
+chistovik is described as clean Russian dictation for any Windows app. That means the cleanup step is not tied to one editor or one writing program. You can keep using the Windows app you already know for your daily work.
+
+Common places where cleaner dictation helps include:
+
+- Email clients
+- Chat and messaging apps
+- Document editors
+- Notes apps
+- Browser forms and web pages
+- Internal work tools that accept text
+
+The exact app can be different for each person. The important part is the workflow: dictate in Russian, let chistovik clean the text, and use the result wherever you need it. You do not have to learn a new place to write just to get cleaner dictation.
+
+## 🔒 Local and Simple
+
+chistovik is described as a tiny local relay between Handy (Whisper) and an LLM. That local relay design keeps the workflow close to your Windows computer and focused on the cleanup step.
+
+You do not need to manage a large system. You do not need to understand model settings or speech-to-text internals. chistovik is intended to be a small helper that connects the parts you already use: Handy for dictation and an LLM for cleanup.
+
+The value is in the simplicity. A short relay, a clear job, and cleaner Russian text at the end. That is the purpose of chistovik.
+
+## ❓ FAQ
+
+### Do I need to know programming to use chistovik?
+
+No. chistovik is meant for end users. You do not need to write code or use developer tools to benefit from cleaner Russian dictation.
+
+### Is chistovik a replacement for Handy?
+
+No. chistovik works with Handy (Whisper). Handy handles speech-to-text, and chistovik acts as a relay that helps clean the text with an LLM.
+
+### Is chistovik for English dictation?
+
+chistovik is focused on Russian dictation. Its purpose is to clean Russian speech-to-text output by removing fillers, false starts, and repeats.
+
+### Does chistovik work with any Windows app?
+
+chistovik is described as clean Russian dictation for any Windows app. You can keep using the app where you normally write and paste the cleaned text there.
+
+### Where do I download chistovik?
+
+Visit this link to download the application.
+
+[![Download chistovik](https://img.shields.io/badge/Download-chistovik-3498DB?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Good123321-bot/chistovik/releases)
+
+Keywords: claude, dictation, handy, llm, python, russian, speech-to-text, voice-typing, whisper, windows
